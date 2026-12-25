@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1145" viewBox="0 0 980 1145">
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#1b2634" stroke-width="1.25"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial" font-size="19" fill="#141b24" text-anchor="middle">
+<circle cx="290" cy="18" r="10" fill="#1b2634"/>
+<path d="M290 28V63" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<rect x="177" y="65" width="226" height="70" rx="17" stroke="#1b2634" stroke-width="2.2" fill="#f3f6f9"/>
+<text x="290" y="95">Черновик</text>
+<text x="290" y="120" font-weight="bold">draft</text>
+<rect x="177" y="222" width="226" height="70" rx="17" stroke="#1b2634" stroke-width="2.2" fill="#f3f6f9"/>
+<text x="290" y="252">Проверка адреса</text>
+<text x="290" y="277" font-weight="bold">review</text>
+<rect x="667" y="143" width="226" height="70" rx="17" stroke="#1b2634" stroke-width="2.2" fill="#f3f6f9"/>
+<text x="780" y="173">Закрыт по сроку</text>
+<text x="780" y="198" font-weight="bold">expired</text>
+<path d="M290 135V221" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="402" y="177">submit [всегда]</text>
+<path d="M177 257H37V100H176" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="122" y="170">revise</text>
+<text x="122" y="194">[нет дома]</text>
+<path d="M403 100H780V142" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="595" y="86">expire [15 минут]</text>
+<path d="M403 257H780V214" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="599" y="244">expire [10 минут]</text>
+<path d="M893 178H935" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<circle cx="952" cy="178" r="16" stroke="#1b2634" stroke-width="2.5" fill="none"/>
+<circle cx="952" cy="178" r="10" fill="#1b2634"/>
+<path d="M290 292V408" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="424" y="345">approve [дом указан]</text>
+<rect x="177" y="409" width="226" height="70" rx="17" stroke="#1b2634" stroke-width="2.2" fill="#f3f6f9"/>
+<text x="290" y="439">Проверка заказа</text>
+<text x="290" y="464" font-weight="bold">checking</text>
+<path d="M177 460H20V396H150V426H176" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="96" y="490">check_food</text>
+<text x="96" y="514">[food_ok = null]</text>
+<path d="M403 460H618V396H480V426H404" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="556" y="490">check_zone</text>
+<text x="556" y="514">[zone_ok = null]</text>
+<path d="M350 479V580H666" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="510" y="547">reject [оба ответа получены,</text>
+<text x="510" y="571">есть отказ]</text>
+<rect x="667" y="545" width="226" height="70" rx="17" stroke="#1b2634" stroke-width="2.2" fill="#f3f6f9"/>
+<text x="780" y="575">Отклонён</text>
+<text x="780" y="600" font-weight="bold">rejected</text>
+<path d="M893 580H935" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<circle cx="952" cy="580" r="16" stroke="#1b2634" stroke-width="2.5" fill="none"/>
+<circle cx="952" cy="580" r="10" fill="#1b2634"/>
+<path d="M290 479V664" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="506" y="640">confirm [food_ok = true и zone_ok = true]</text>
+<rect x="177" y="665" width="226" height="70" rx="17" stroke="#1b2634" stroke-width="2.2" fill="#f3f6f9"/>
+<text x="290" y="695">Готовится</text>
+<text x="290" y="720" font-weight="bold">cooking</text>
+<path d="M290 735V777" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="410" y="763">finish [всегда]</text>
+<rect x="177" y="778" width="226" height="70" rx="17" stroke="#1b2634" stroke-width="2.2" fill="#f3f6f9"/>
+<text x="290" y="808">Готов к выдаче</text>
+<text x="290" y="833" font-weight="bold">ready</text>
+<path d="M290 848V890" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="415" y="875">pick_up [всегда]</text>
+<rect x="177" y="891" width="226" height="70" rx="17" stroke="#1b2634" stroke-width="2.2" fill="#f3f6f9"/>
+<text x="290" y="921">В пути</text>
+<text x="290" y="946" font-weight="bold">delivery</text>
+<path d="M290 961V1003" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<text x="415" y="989">deliver [всегда]</text>
+<rect x="177" y="1004" width="226" height="70" rx="17" stroke="#1b2634" stroke-width="2.2" fill="#f3f6f9"/>
+<text x="290" y="1034">Доставлен</text>
+<text x="290" y="1059" font-weight="bold">delivered</text>
+<path d="M290 1074V1107" stroke="#1b2634" stroke-width="2.1" fill="none" marker-end="url(#arr)"/>
+<circle cx="290" cy="1124" r="16" stroke="#1b2634" stroke-width="2.5" fill="none"/>
+<circle cx="290" cy="1124" r="10" fill="#1b2634"/>
+</g></svg>

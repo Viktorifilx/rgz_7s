@@ -1,0 +1,459 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions" targetNamespace="urn:delivery">
+  <bpmn:collaboration id="Collab">
+    <bpmn:participant id="Customer" name="Клиент"/>
+    <bpmn:participant id="Company" name="Служба доставки еды" processRef="Orders"/>
+    <bpmn:messageFlow id="F_Customer_Start" sourceRef="Customer" targetRef="Start" name="Данные заказа"/>
+    <bpmn:messageFlow id="F_Customer_Submit" sourceRef="Customer" targetRef="Submit" name="Отправка"/>
+    <bpmn:messageFlow id="F_Revise_Customer" sourceRef="Revise" targetRef="Customer" name="Уточнение"/>
+    <bpmn:messageFlow id="F_Deliver_Customer" sourceRef="Deliver" targetRef="Customer" name="Заказ"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Orders" isExecutable="false">
+    <bpmn:laneSet id="Lanes">
+      <bpmn:lane id="System" name="Система">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Create</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DraftTimer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TimeMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Expired</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Result</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Reject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Rejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Confirm</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Support" name="Поддержка">
+        <bpmn:flowNodeRef>Address</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ReviewTimer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>House</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Revise</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Approve</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Restaurant" name="Ресторан">
+        <bpmn:flowNodeRef>Split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Food</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Cook</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Courier" name="Курьер">
+        <bpmn:flowNodeRef>Zone</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Pickup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Deliver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Delivered</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Заказ получен">
+      <bpmn:outgoing>F_Start_Create</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="OrderMessage"/>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Create" name="Создать черновик">
+      <bpmn:incoming>F_Start_Create</bpmn:incoming>
+      <bpmn:outgoing>F_Create_Merge</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Merge">
+      <bpmn:incoming>F_Revise_Merge</bpmn:incoming>
+      <bpmn:incoming>F_Create_Merge</bpmn:incoming>
+      <bpmn:outgoing>F_Merge_Submit</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:receiveTask id="Submit" name="Получить заказ от клиента">
+      <bpmn:incoming>F_Merge_Submit</bpmn:incoming>
+      <bpmn:outgoing>F_Submit_Address</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:boundaryEvent id="DraftTimer" name="15 минут" attachedToRef="Submit" cancelActivity="true">
+      <bpmn:outgoing>F_DraftTimer_TimeMerge</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="DraftTimer_timer">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT15M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:userTask id="Address" name="Проверить адрес">
+      <bpmn:incoming>F_Submit_Address</bpmn:incoming>
+      <bpmn:outgoing>F_Address_House</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="ReviewTimer" name="10 минут" attachedToRef="Address" cancelActivity="true">
+      <bpmn:outgoing>F_ReviewTimer_TimeMerge</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="ReviewTimer_timer">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="TimeMerge">
+      <bpmn:incoming>F_ReviewTimer_TimeMerge</bpmn:incoming>
+      <bpmn:incoming>F_DraftTimer_TimeMerge</bpmn:incoming>
+      <bpmn:outgoing>F_TimeMerge_Close</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Close" name="Закрыть заказ по сроку">
+      <bpmn:incoming>F_TimeMerge_Close</bpmn:incoming>
+      <bpmn:outgoing>F_Close_Expired</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Expired" name="Срок истёк">
+      <bpmn:incoming>F_Close_Expired</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="House" name="Дом указан?">
+      <bpmn:incoming>F_Address_House</bpmn:incoming>
+      <bpmn:outgoing>F_House_Approve</bpmn:outgoing>
+      <bpmn:outgoing>F_House_Revise</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Revise" name="Запросить номер дома">
+      <bpmn:incoming>F_House_Revise</bpmn:incoming>
+      <bpmn:outgoing>F_Revise_Merge</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="Approve" name="Передать заказ на проверку">
+      <bpmn:incoming>F_House_Approve</bpmn:incoming>
+      <bpmn:outgoing>F_Approve_Split</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Split">
+      <bpmn:incoming>F_Approve_Split</bpmn:incoming>
+      <bpmn:outgoing>F_Split_Zone</bpmn:outgoing>
+      <bpmn:outgoing>F_Split_Food</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Food" name="Проверить наличие блюда">
+      <bpmn:incoming>F_Split_Food</bpmn:incoming>
+      <bpmn:outgoing>F_Food_Join</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Zone" name="Проверить зону доставки">
+      <bpmn:incoming>F_Split_Zone</bpmn:incoming>
+      <bpmn:outgoing>F_Zone_Join</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Join">
+      <bpmn:incoming>F_Zone_Join</bpmn:incoming>
+      <bpmn:incoming>F_Food_Join</bpmn:incoming>
+      <bpmn:outgoing>F_Join_Result</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:exclusiveGateway id="Result" name="Обе проверки пройдены?">
+      <bpmn:incoming>F_Join_Result</bpmn:incoming>
+      <bpmn:outgoing>F_Result_Confirm</bpmn:outgoing>
+      <bpmn:outgoing>F_Result_Reject</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Reject" name="Отклонить заказ">
+      <bpmn:incoming>F_Result_Reject</bpmn:incoming>
+      <bpmn:outgoing>F_Reject_Rejected</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Rejected" name="Отказ">
+      <bpmn:incoming>F_Reject_Rejected</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Confirm" name="Подтвердить заказ">
+      <bpmn:incoming>F_Result_Confirm</bpmn:incoming>
+      <bpmn:outgoing>F_Confirm_Cook</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Cook" name="Приготовить блюдо">
+      <bpmn:incoming>F_Confirm_Cook</bpmn:incoming>
+      <bpmn:outgoing>F_Cook_Pickup</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Pickup" name="Забрать заказ">
+      <bpmn:incoming>F_Cook_Pickup</bpmn:incoming>
+      <bpmn:outgoing>F_Pickup_Deliver</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Deliver" name="Передать заказ клиенту">
+      <bpmn:incoming>F_Pickup_Deliver</bpmn:incoming>
+      <bpmn:outgoing>F_Deliver_Delivered</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Delivered" name="Заказ доставлен">
+      <bpmn:incoming>F_Deliver_Delivered</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F_Start_Create" sourceRef="Start" targetRef="Create"/>
+    <bpmn:sequenceFlow id="F_Create_Merge" sourceRef="Create" targetRef="Merge"/>
+    <bpmn:sequenceFlow id="F_Merge_Submit" sourceRef="Merge" targetRef="Submit"/>
+    <bpmn:sequenceFlow id="F_Submit_Address" sourceRef="Submit" targetRef="Address"/>
+    <bpmn:sequenceFlow id="F_DraftTimer_TimeMerge" sourceRef="DraftTimer" targetRef="TimeMerge"/>
+    <bpmn:sequenceFlow id="F_ReviewTimer_TimeMerge" sourceRef="ReviewTimer" targetRef="TimeMerge"/>
+    <bpmn:sequenceFlow id="F_TimeMerge_Close" sourceRef="TimeMerge" targetRef="Close"/>
+    <bpmn:sequenceFlow id="F_Close_Expired" sourceRef="Close" targetRef="Expired"/>
+    <bpmn:sequenceFlow id="F_Address_House" sourceRef="Address" targetRef="House"/>
+    <bpmn:sequenceFlow id="F_House_Revise" sourceRef="House" targetRef="Revise" name="Нет">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">house == null</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_Revise_Merge" sourceRef="Revise" targetRef="Merge"/>
+    <bpmn:sequenceFlow id="F_House_Approve" sourceRef="House" targetRef="Approve" name="Да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">house != null</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_Approve_Split" sourceRef="Approve" targetRef="Split"/>
+    <bpmn:sequenceFlow id="F_Split_Food" sourceRef="Split" targetRef="Food"/>
+    <bpmn:sequenceFlow id="F_Split_Zone" sourceRef="Split" targetRef="Zone"/>
+    <bpmn:sequenceFlow id="F_Food_Join" sourceRef="Food" targetRef="Join"/>
+    <bpmn:sequenceFlow id="F_Zone_Join" sourceRef="Zone" targetRef="Join"/>
+    <bpmn:sequenceFlow id="F_Join_Result" sourceRef="Join" targetRef="Result"/>
+    <bpmn:sequenceFlow id="F_Result_Reject" sourceRef="Result" targetRef="Reject" name="Нет">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">not (food_ok and zone_ok)</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_Reject_Rejected" sourceRef="Reject" targetRef="Rejected"/>
+    <bpmn:sequenceFlow id="F_Result_Confirm" sourceRef="Result" targetRef="Confirm" name="Да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">food_ok and zone_ok</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_Confirm_Cook" sourceRef="Confirm" targetRef="Cook"/>
+    <bpmn:sequenceFlow id="F_Cook_Pickup" sourceRef="Cook" targetRef="Pickup"/>
+    <bpmn:sequenceFlow id="F_Pickup_Deliver" sourceRef="Pickup" targetRef="Deliver"/>
+    <bpmn:sequenceFlow id="F_Deliver_Delivered" sourceRef="Deliver" targetRef="Delivered"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collab">
+      <bpmndi:BPMNShape id="Customer_di" bpmnElement="Customer" isHorizontal="true">
+        <dc:Bounds x="10" y="10" width="1290" height="55"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Company_di" bpmnElement="Company" isHorizontal="true">
+        <dc:Bounds x="10" y="110" width="1290" height="695"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="System_di" bpmnElement="System" isHorizontal="true">
+        <dc:Bounds x="40" y="110" width="1260" height="240"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Support_di" bpmnElement="Support" isHorizontal="true">
+        <dc:Bounds x="40" y="350" width="1260" height="175"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Restaurant_di" bpmnElement="Restaurant" isHorizontal="true">
+        <dc:Bounds x="40" y="525" width="1260" height="135"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Courier_di" bpmnElement="Courier" isHorizontal="true">
+        <dc:Bounds x="40" y="660" width="1260" height="145"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="92" y="203" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="72" y="250" width="76" height="23"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Create_di" bpmnElement="Create">
+        <dc:Bounds x="151" y="187" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true">
+        <dc:Bounds x="293" y="196" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Submit_di" bpmnElement="Submit">
+        <dc:Bounds x="372" y="187" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DraftTimer_di" bpmnElement="DraftTimer">
+        <dc:Bounds x="447" y="169" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="443" y="131" width="63" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Address_di" bpmnElement="Address">
+        <dc:Bounds x="372" y="366" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReviewTimer_di" bpmnElement="ReviewTimer">
+        <dc:Bounds x="464" y="382" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="477" y="426" width="63" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TimeMerge_di" bpmnElement="TimeMerge" isMarkerVisible="true">
+        <dc:Bounds x="539" y="162" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Close_di" bpmnElement="Close">
+        <dc:Bounds x="622" y="153" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Expired_di" bpmnElement="Expired">
+        <dc:Bounds x="761" y="169" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="738" y="140" width="82" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="House_di" bpmnElement="House" isMarkerVisible="true">
+        <dc:Bounds x="402" y="455" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="390" y="506" width="75" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Revise_di" bpmnElement="Revise">
+        <dc:Bounds x="207" y="446" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve_di" bpmnElement="Approve">
+        <dc:Bounds x="541" y="446" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Split_di" bpmnElement="Split">
+        <dc:Bounds x="571" y="565" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Food_di" bpmnElement="Food">
+        <dc:Bounds x="665" y="556" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Zone_di" bpmnElement="Zone">
+        <dc:Bounds x="665" y="691" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join">
+        <dc:Bounds x="825" y="565" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Result_di" bpmnElement="Result" isMarkerVisible="true">
+        <dc:Bounds x="825" y="270" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="729" y="278" width="87" height="37"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reject_di" bpmnElement="Reject">
+        <dc:Bounds x="920" y="149" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected">
+        <dc:Bounds x="1087" y="165" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1077" y="210" width="56" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirm_di" bpmnElement="Confirm">
+        <dc:Bounds x="920" y="261" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cook_di" bpmnElement="Cook">
+        <dc:Bounds x="920" y="556" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pickup_di" bpmnElement="Pickup">
+        <dc:Bounds x="920" y="691" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Deliver_di" bpmnElement="Deliver">
+        <dc:Bounds x="1065" y="691" width="110" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Delivered_di" bpmnElement="Delivered">
+        <dc:Bounds x="1222" y="707" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1194" y="751" width="92" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Customer_Start_di" bpmnElement="F_Customer_Start">
+        <di:waypoint x="110" y="65"/>
+        <di:waypoint x="110" y="203"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="117" y="120" width="86" height="24"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Start_Create_di" bpmnElement="F_Start_Create">
+        <di:waypoint x="128" y="221"/>
+        <di:waypoint x="151" y="221"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Create_Merge_di" bpmnElement="F_Create_Merge">
+        <di:waypoint x="261" y="221"/>
+        <di:waypoint x="293" y="221"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Merge_Submit_di" bpmnElement="F_Merge_Submit">
+        <di:waypoint x="343" y="221"/>
+        <di:waypoint x="372" y="221"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Customer_Submit_di" bpmnElement="F_Customer_Submit">
+        <di:waypoint x="427" y="65"/>
+        <di:waypoint x="427" y="187"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="436" y="73" width="71" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Submit_Address_di" bpmnElement="F_Submit_Address">
+        <di:waypoint x="427" y="255"/>
+        <di:waypoint x="427" y="366"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DraftTimer_TimeMerge_di" bpmnElement="F_DraftTimer_TimeMerge">
+        <di:waypoint x="483" y="187"/>
+        <di:waypoint x="539" y="187"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ReviewTimer_TimeMerge_di" bpmnElement="F_ReviewTimer_TimeMerge">
+        <di:waypoint x="500" y="400"/>
+        <di:waypoint x="564" y="400"/>
+        <di:waypoint x="564" y="212"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_TimeMerge_Close_di" bpmnElement="F_TimeMerge_Close">
+        <di:waypoint x="589" y="187"/>
+        <di:waypoint x="622" y="187"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Close_Expired_di" bpmnElement="F_Close_Expired">
+        <di:waypoint x="732" y="187"/>
+        <di:waypoint x="761" y="187"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Address_House_di" bpmnElement="F_Address_House">
+        <di:waypoint x="427" y="434"/>
+        <di:waypoint x="427" y="455"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_House_Revise_di" bpmnElement="F_House_Revise">
+        <di:waypoint x="402" y="480"/>
+        <di:waypoint x="317" y="480"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="346" y="456" width="30" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Revise_Customer_di" bpmnElement="F_Revise_Customer">
+        <di:waypoint x="235" y="446"/>
+        <di:waypoint x="235" y="312"/>
+        <di:waypoint x="280" y="312"/>
+        <di:waypoint x="280" y="65"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="285" y="73" width="75" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Revise_Merge_di" bpmnElement="F_Revise_Merge">
+        <di:waypoint x="298" y="446"/>
+        <di:waypoint x="298" y="388"/>
+        <di:waypoint x="318" y="388"/>
+        <di:waypoint x="318" y="246"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_House_Approve_di" bpmnElement="F_House_Approve">
+        <di:waypoint x="452" y="480"/>
+        <di:waypoint x="541" y="480"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="483" y="456" width="25" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Approve_Split_di" bpmnElement="F_Approve_Split">
+        <di:waypoint x="596" y="514"/>
+        <di:waypoint x="596" y="565"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Split_Food_di" bpmnElement="F_Split_Food">
+        <di:waypoint x="621" y="590"/>
+        <di:waypoint x="665" y="590"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Split_Zone_di" bpmnElement="F_Split_Zone">
+        <di:waypoint x="596" y="615"/>
+        <di:waypoint x="596" y="725"/>
+        <di:waypoint x="665" y="725"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Food_Join_di" bpmnElement="F_Food_Join">
+        <di:waypoint x="775" y="590"/>
+        <di:waypoint x="825" y="590"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Zone_Join_di" bpmnElement="F_Zone_Join">
+        <di:waypoint x="775" y="725"/>
+        <di:waypoint x="850" y="725"/>
+        <di:waypoint x="850" y="615"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Join_Result_di" bpmnElement="F_Join_Result">
+        <di:waypoint x="850" y="565"/>
+        <di:waypoint x="850" y="320"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Result_Reject_di" bpmnElement="F_Result_Reject">
+        <di:waypoint x="850" y="270"/>
+        <di:waypoint x="850" y="183"/>
+        <di:waypoint x="920" y="183"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="868" y="159" width="31" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Reject_Rejected_di" bpmnElement="F_Reject_Rejected">
+        <di:waypoint x="1030" y="183"/>
+        <di:waypoint x="1087" y="183"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Result_Confirm_di" bpmnElement="F_Result_Confirm">
+        <di:waypoint x="875" y="295"/>
+        <di:waypoint x="920" y="295"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="885" y="271" width="24" height="18"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Confirm_Cook_di" bpmnElement="F_Confirm_Cook">
+        <di:waypoint x="975" y="329"/>
+        <di:waypoint x="975" y="556"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Cook_Pickup_di" bpmnElement="F_Cook_Pickup">
+        <di:waypoint x="975" y="624"/>
+        <di:waypoint x="975" y="691"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Pickup_Deliver_di" bpmnElement="F_Pickup_Deliver">
+        <di:waypoint x="1030" y="725"/>
+        <di:waypoint x="1065" y="725"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Deliver_Delivered_di" bpmnElement="F_Deliver_Delivered">
+        <di:waypoint x="1175" y="725"/>
+        <di:waypoint x="1222" y="725"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Deliver_Customer_di" bpmnElement="F_Deliver_Customer">
+        <di:waypoint x="1120" y="691"/>
+        <di:waypoint x="1120" y="410"/>
+        <di:waypoint x="1190" y="410"/>
+        <di:waypoint x="1190" y="65"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1200" y="77" width="43" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
