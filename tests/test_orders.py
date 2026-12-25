@@ -80,6 +80,13 @@ def test_expire():
     assert act(order, "submit", "client").status_code == 409
 
 
+def test_review_timeout():
+    order = create()
+    act(order, "submit", "client")
+    result = act(order, "expire", "system")
+    assert result.json()["status"] == "expired"
+
+
 def test_errors():
     order = create()
     assert act(order, "submit", "courier").status_code == 403
