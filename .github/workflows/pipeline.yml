@@ -58,7 +58,7 @@ jobs:
       - run: docker compose up -d --build
       - run: |
           url=http://localhost:8000
-          code=$(curl -fsS --retry 20 --retry-connrefused \
+          code=$(curl -fsS --retry 20 --retry-all-errors \
             --retry-delay 2 -o /dev/null -w "%{http_code}" "$url/health")
           test "$code" = 200
           headers=(-H "X-Role: client" -H "X-Actor: Smoke"

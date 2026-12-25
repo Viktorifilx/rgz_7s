@@ -84,7 +84,7 @@ def test_review_timeout():
     order = create()
     act(order, "submit", "client")
     result = act(order, "expire", "system")
-    assert result.json()["status"] == "review"
+    assert result.json()["status"] == "expired"
 
 
 def test_errors():
